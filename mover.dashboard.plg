@@ -2,9 +2,9 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "mover.dashboard">
 <!ENTITY author    "RapidMark">
-<!ENTITY version   "2026.12.01b">
-<!ENTITY md5       "e58235b9191f7731282c5c7db7f9c472">
-<!ENTITY sha256    "4380c6579d4023b2cd4440cd7d5ada9fac827f1f4f0d1b07efa9adc50fe502b0">
+<!ENTITY version   "2026.12.01c">
+<!ENTITY md5       "0412a16f674ca2112053da44f24619f8">
+<!ENTITY sha256    "46c3e8ebcc2904b28666e493049473542212fbbe81847c42545cd97637fce1e3">
 <!ENTITY github    "RapidMark/unraid-mover-dashboard">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY packageURL "https://github.com/&github;/releases/download/&version;/&name;-&version;.txz">
@@ -14,6 +14,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" launch="Mover" icon="truck" min="7.0.0" support="https://github.com/&github;/issues">
 
 <CHANGES>
+###2026.12.01c
+- Shorter btrfs line in the Moving now card: just the progress and ETA.
+
 ###2026.12.01b
 - The btrfs operation that disabled the mover now shows in the Moving now card instead of "Nothing moving", with an ETA for a balance.
 

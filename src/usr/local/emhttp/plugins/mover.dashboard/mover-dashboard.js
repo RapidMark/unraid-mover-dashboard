@@ -77,8 +77,7 @@
     $('mm-r-label').textContent = c ? 'Moving now' : d.running ? 'Between files' : ops.length ? 'Mover disabled' : 'Mover is idle';
     $('mm-r-film').textContent = c ? title(c.rel) : d.running ? (d.queue.next[0] ? 'Next: ' + title(d.queue.next[0].rel) : '—')
       : ops.length ? ops.map(op).join(', ') : 'Nothing moving';
-    $('mm-r-path').textContent = c ? c.rel : ops.length
-      ? [ops.map(left).filter(Boolean).join(', '), 'Unraid disables the mover while a btrfs operation runs'].filter(Boolean).join(' · ') : '';
+    $('mm-r-path').textContent = c ? c.rel : ops.map(left).filter(Boolean).join(', ');
     $('mm-r-path').title = c ? c.rel : '';
     const pct = c && c.percent != null ? c.percent : 0;
     $('mm-r-pct').textContent = c && c.percent != null ? pct.toFixed(1) + '%' : '';
