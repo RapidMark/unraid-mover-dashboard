@@ -2,9 +2,9 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "mover.dashboard">
 <!ENTITY author    "RapidMark">
-<!ENTITY version   "2026.12.01e">
-<!ENTITY md5       "3d165b607e958748ff484927c264995d">
-<!ENTITY sha256    "4bf1ee113536199db5604eed97416a932ed6fb472614d3cda2159caa5983ed73">
+<!ENTITY version   "2026.12.01f">
+<!ENTITY md5       "fd637e1bc909ee45a618c62a410f5fb8">
+<!ENTITY sha256    "250806aebf838b7cb54cfba75273bf2400ea52adbed0baed314a6885c97b0820">
 <!ENTITY github    "RapidMark/unraid-mover-dashboard">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY packageURL "https://github.com/&github;/releases/download/&version;/&name;-&version;.txz">
@@ -14,6 +14,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" launch="Mover" icon="truck" min="7.0.0" support="https://github.com/&github;/issues">
 
 <CHANGES>
+###2026.12.01f
+- While a btrfs balance has the mover disabled, the lane shows its progress from the pool to balanced, and the graph shows the pool's read and write speed.
+
 ###2026.12.01e
 - While a btrfs balance has the mover disabled, the graph shows its % done over the last 15 minutes.
 

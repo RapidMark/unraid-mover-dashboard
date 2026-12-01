@@ -69,9 +69,11 @@
   function route(d) {
     const c = d.current;
     const card = document.querySelector('#mm .mm-route');
-    card.classList.toggle('mm-waiting', !c);
-    // Unraid disables the mover while a btrfs operation runs; say which one instead of idle.
+    // Unraid disables the mover while a btrfs operation runs; say which one instead of
+    // idle, and a balance's progress rides the lane.
     const ops = !d.running && d.btrfs ? d.btrfs : [];
+    const bal = ops.find((b) => b.total && b.samples && b.samples.length);
+    card.classList.toggle('mm-waiting', !c && !bal);
     const op = (b) => `btrfs ${b.op}${b.pool ? ' on ' + b.pool : ''}`;
     const left = (b) => b.left != null ? `${b.left}% remaining${b.eta ? ', about ' + dur(b.eta) : ''}` : '';
     $('mm-r-label').textContent = c ? 'Moving now' : d.running ? 'Between files' : ops.length ? 'Mover disabled' : 'Mover is idle';
@@ -79,12 +81,13 @@
       : ops.length ? ops.map(op).join(', ') : 'Nothing moving';
     $('mm-r-path').textContent = c ? c.rel : ops.map(left).filter(Boolean).join(', ');
     $('mm-r-path').title = c ? c.rel : '';
-    const pct = c && c.percent != null ? c.percent : 0;
-    $('mm-r-pct').textContent = c && c.percent != null ? pct.toFixed(1) + '%' : '';
+    const balPct = bal ? bal.samples[bal.samples.length - 1][1] / bal.total * 100 : null;
+    const pct = c && c.percent != null ? c.percent : balPct != null ? balPct : 0;
+    $('mm-r-pct').textContent = (c && c.percent != null) || balPct != null ? pct.toFixed(1) + '%' : '';
     $('mm-r-done').style.width = pct + '%';
     $('mm-r-truck').style.left = pct + '%';
-    $('mm-r-from').textContent = c && c.source ? c.source.split('/')[2] : 'cache';
-    $('mm-r-to').textContent = c && c.disk ? c.disk : '—';
+    $('mm-r-from').textContent = c && c.source ? c.source.split('/')[2] : bal ? bal.pool : 'cache';
+    $('mm-r-to').textContent = c && c.disk ? c.disk : bal ? 'balanced' : '—';
     const q = d.queue;
     $('mm-r-stats').innerHTML = c
       ? `<div><b>${size(c.copied)}</b><span>of ${size(c.size)} on disk</span></div>` +
@@ -188,9 +191,9 @@
     const cs = getComputedStyle($('mm'));
     const accent = cs.getPropertyValue('--mm-accent').trim(), ink = cs.getPropertyValue('--mm-muted').trim();
     const span = 900, start = d.now - span;
-    const bal = !d.running && (d.btrfs || []).find((b) => b.samples && b.samples.length && b.total);
-    $('mm-chart-what').textContent = bal ? `btrfs balance on ${bal.pool} · % done` : 'array write speed · dashes mark a new file';
-    if (bal) return balanceChart(g, w, h, cs, accent, ink, bal, start, span);
+    const bal = !d.running && (d.btrfs || []).find((b) => b.pool);
+    $('mm-chart-what').textContent = bal ? `${bal.pool} pool I/O · write, read dashed` : 'array write speed · dashes mark a new file';
+    if (bal) return poolChart(g, w, h, cs, accent, ink, d.history, bal.pool, start, span);
     const pts = d.history;
     const top = Math.max(200, Math.ceil(Math.max(0, ...pts.map((p) => p.parity)) / 100) * 100);
     const x = (t) => ((t - start) / span) * (w - 34) + 30;
@@ -216,24 +219,25 @@
     g.beginPath(); g.arc(x(last.t), y(last.parity), 3, 0, Math.PI * 2); g.fillStyle = accent; g.fill();
   }
 
-  // While a balance has the mover disabled: its % done over the same 15 min,
-  // zoomed to the range it covered so the pace shows as the slope.
-  function balanceChart(g, w, h, cs, accent, ink, bal, start, span) {
-    const pts = bal.samples.filter((p) => p[0] >= start).map((p) => ({ t: p[0], v: p[1] / bal.total * 100 }));
-    if (!pts.length) return;
-    const vs = pts.map((p) => p.v);
-    let lo = Math.floor(Math.min(...vs)), hi = Math.ceil(Math.max(...vs));
-    if (hi - lo < 1) { lo = Math.max(0, hi - 1); hi = lo + 1; }
+  // While a btrfs operation has the mover disabled: the pool's write (filled)
+  // and read (dashed) speed over the same 15 min.
+  function poolChart(g, w, h, cs, accent, ink, history, pool, start, span) {
+    const pts = history.filter((p) => p.pools && p.pools[pool]).map((p) => ({ t: p.t, r: p.pools[pool][0], w: p.pools[pool][1] }));
+    const top = Math.max(200, Math.ceil(Math.max(0, ...pts.map((p) => Math.max(p.r, p.w))) / 100) * 100);
     const x = (t) => ((t - start) / span) * (w - 34) + 30;
-    const y = (v) => h - 4 - ((v - lo) / (hi - lo)) * (h - 10);
+    const y = (v) => h - 4 - (v / top) * (h - 10);
     g.font = '10px ' + cs.getPropertyValue('--mm-mono'); g.fillStyle = ink; g.globalAlpha = .7;
-    g.fillText(hi + '%', 0, y(hi) + 8); g.fillText(lo + '%', 0, y(lo));
-    g.globalAlpha = .25; g.fillRect(30, y((lo + hi) / 2), w - 34, .5); g.fillRect(30, y(lo), w - 34, .5);
-    g.globalAlpha = 1; g.beginPath();
-    pts.forEach((p, i) => (i ? g.lineTo(x(p.t), y(p.v)) : g.moveTo(x(p.t), y(p.v))));
-    g.strokeStyle = accent; g.lineWidth = 1.5; g.stroke();
-    const end = pts[pts.length - 1];
-    g.beginPath(); g.arc(x(end.t), y(end.v), 3, 0, Math.PI * 2); g.fillStyle = accent; g.fill();
+    g.fillText(String(top), 0, y(top) + 8); g.fillText('0', 0, y(0));
+    g.globalAlpha = .25; g.fillRect(30, y(top / 2), w - 34, .5); g.fillRect(30, y(0), w - 34, .5);
+    g.globalAlpha = 1;
+    if (!pts.length) return;
+    const line = (k) => { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(x(p.t), y(p[k])) : g.moveTo(x(p.t), y(p[k])))); };
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, accent); grad.addColorStop(1, 'transparent');
+    g.globalAlpha = .3; line('w'); g.lineTo(x(pts[pts.length - 1].t), y(0)); g.lineTo(x(pts[0].t), y(0)); g.fillStyle = grad; g.fill();
+    g.globalAlpha = 1; line('w'); g.strokeStyle = accent; g.lineWidth = 1.5; g.stroke();
+    g.globalAlpha = .8; g.setLineDash([3, 3]); line('r'); g.strokeStyle = ink; g.lineWidth = 1.2; g.stroke();
+    g.setLineDash([]); g.globalAlpha = 1;
   }
 
   let last = null;

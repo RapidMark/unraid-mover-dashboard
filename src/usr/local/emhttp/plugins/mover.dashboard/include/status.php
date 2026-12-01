@@ -328,6 +328,18 @@ foreach ($devices as $dev => $info) {
   ];
 }
 
+// Pool I/O for the chart while a btrfs operation has the mover disabled. Unraid
+// names a pool's extra devices after it: cache, cache2, cache3...
+$poolIo = [];
+$poolNames = array_column(array_filter($devices, fn($i) => $i['type'] === 'Cache'), 'name');
+foreach ($devices as $dev => $info) {
+  if ($info['type'] !== 'Cache') continue;
+  $pool = preg_replace('/\d+$/', '', $info['name']);
+  if (!in_array($pool, $poolNames, true)) $pool = $info['name'];
+  $r = $rates[$dev] ?? ['read' => 0, 'write' => 0];
+  $poolIo[$pool] = [($poolIo[$pool][0] ?? 0) + mib($r['read']), ($poolIo[$pool][1] ?? 0) + mib($r['write'])];
+}
+
 $history = read_json(STATE_DIR.'/history.json', []);
 if ($sampled) {
   $history[] = [
@@ -335,6 +347,7 @@ if ($sampled) {
     'parity' => mib($parityWrite),
     'data' => mib($arrayWrite),
     'file' => $current['rel'] ?? '',
+    'pools' => $poolIo,
   ];
   $history = array_values(array_filter($history, fn($h) => $h['t'] >= $now - HISTORY_SECONDS));
   write_json(STATE_DIR.'/history.json', $history);
