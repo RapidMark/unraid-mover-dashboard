@@ -73,7 +73,7 @@
     // Unraid disables the mover while a btrfs operation runs; say which one instead of idle.
     const ops = !d.running && d.btrfs ? d.btrfs : [];
     const op = (b) => `btrfs ${b.op}${b.pool ? ' on ' + b.pool : ''}`;
-    const left = (b) => b.left != null ? `${b.left}% left${b.eta ? ', about ' + dur(b.eta) : ''}` : '';
+    const left = (b) => b.left != null ? `${b.left}% remaining${b.eta ? ', about ' + dur(b.eta) : ''}` : '';
     $('mm-r-label').textContent = c ? 'Moving now' : d.running ? 'Between files' : ops.length ? 'Mover disabled' : 'Mover is idle';
     $('mm-r-film').textContent = c ? title(c.rel) : d.running ? (d.queue.next[0] ? 'Next: ' + title(d.queue.next[0].rel) : '—')
       : ops.length ? ops.map(op).join(', ') : 'Nothing moving';
