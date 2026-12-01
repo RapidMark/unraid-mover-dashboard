@@ -2,9 +2,9 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "mover.dashboard">
 <!ENTITY author    "RapidMark">
-<!ENTITY version   "2026.12.01">
-<!ENTITY md5       "ee0730193e774609f882042e9e64f1be">
-<!ENTITY sha256    "3613ad814117b626085450521eda986a04a3399952a6b51c68b38f056df28835">
+<!ENTITY version   "2026.12.01a">
+<!ENTITY md5       "69fb3d45096acee5884e7a85d1138726">
+<!ENTITY sha256    "111969fddb7d0a77681996a4e621e934ce6a2b426d8ed922f311977ef4339087">
 <!ENTITY github    "RapidMark/unraid-mover-dashboard">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY packageURL "https://github.com/&github;/releases/download/&version;/&name;-&version;.txz">
@@ -14,6 +14,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" launch="Mover" icon="truck" min="7.0.0" support="https://github.com/&github;/issues">
 
 <CHANGES>
+###2026.12.01a
+- The bottom of letters like g is no longer cut off in the Moving now title.
+
 ###2026.12.01
 - Shows when Unraid has disabled the mover because a btrfs operation (balance, scrub) is running, with the balance's progress.
 

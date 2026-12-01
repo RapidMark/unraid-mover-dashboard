@@ -43,7 +43,7 @@
 /* route */
 #mm .mm-route { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 #mm .mm-route-head { display: flex; justify-content: space-between; gap: 16px; align-items: end; }
-#mm .mm-film { font: 700 28px/1.1 var(--mm-display); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#mm .mm-film { font: 700 28px/1.3 var(--mm-display); letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #mm .mm-path { font: 12px var(--mm-mono); color: var(--mm-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #mm .mm-pct { font: 700 40px/1 var(--mm-display); color: var(--mm-accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
 #mm .mm-lane { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; }
