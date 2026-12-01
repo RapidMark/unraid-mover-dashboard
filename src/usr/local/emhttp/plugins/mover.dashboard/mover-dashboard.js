@@ -33,8 +33,9 @@
 
   function strip(d) {
     const st = $('mm-state');
-    st.textContent = d.running ? 'Moving' : 'Idle';
-    st.className = 'mm-chip ' + (d.running ? 'mm-on' : 'mm-plain');
+    const blocked = !d.running && d.btrfs && d.btrfs.length;
+    st.textContent = d.running ? 'Moving' : blocked ? 'Mover disabled' : 'Idle';
+    st.className = 'mm-chip ' + (d.running ? 'mm-on' : blocked ? 'mm-warn' : 'mm-plain');
     const tb = $('mm-turbo');
     tb.hidden = d.turbo == null;
     tb.textContent = d.turbo ? 'Turbo write on' : 'Turbo write off';
@@ -56,8 +57,14 @@
     }
     $('mm-f-mem').textContent = size(d.memory.dirty);
     const note = $('mm-note');
-    note.hidden = d.progressEnabled;
-    note.textContent = 'Turn on Settings → Mover Settings → Mover progress for exact totals and ETA.';
+    if (d.btrfs && d.btrfs.length) {
+      const ops = d.btrfs.map((b) => `btrfs ${b.op}${b.pool ? ' on ' + b.pool : ''}${b.left != null ? ` (${b.left}% left)` : ''}`).join(', ');
+      note.hidden = false;
+      note.textContent = `Unraid disables the mover while a btrfs operation runs: ${ops}.`;
+    } else {
+      note.hidden = d.progressEnabled;
+      note.textContent = 'Turn on Settings → Mover Settings → Mover progress for exact totals and ETA.';
+    }
   }
 
   function recentAverage(h) {

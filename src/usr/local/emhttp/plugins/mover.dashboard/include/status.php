@@ -342,9 +342,28 @@ if ($sampled) {
 
 if ($sampled || !isset($prev['t'])) write_json(STATE_DIR.'/prev.json', ['t' => $now, 'c' => $counters, 'rates' => $rates]);
 
+// Unraid disables the mover while any btrfs command runs (balance, scrub,
+// replace...), the same check its Main page makes. A balance shows its progress.
+$btrfs = [];
+exec('ps -C btrfs -o args=', $btrfsCmds);
+foreach ($btrfsCmds as $cmd) {
+  if (strpos($cmd, ' show') !== false) continue;
+  $op = ['op' => preg_match('#(?:^|/)btrfs\s+(\S+)#', $cmd, $m) ? $m[1] : 'operation', 'pool' => null, 'left' => null];
+  if (preg_match('#\s(/mnt/[^\s]+)#', $cmd, $m)) {
+    $op['pool'] = basename($m[1]);
+    if ($op['op'] === 'balance') {
+      $status = [];
+      exec('btrfs balance status ' . escapeshellarg($m[1]) . ' 2>/dev/null', $status);
+      if (preg_match('/(\d+)% left/', implode(' ', $status), $p)) $op['left'] = (int)$p[1];
+    }
+  }
+  $btrfs[] = $op;
+}
+
 echo json_encode([
   'now' => $now,
   'running' => $running,
+  'btrfs' => $btrfs,
   'pid' => $running ? (int)$pid : null,
   'started' => $started ?: null,
   'progressEnabled' => ($global['shareMoverProgress'] ?? 'no') === 'yes',

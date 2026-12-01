@@ -32,6 +32,7 @@
 #mm .mm-chip { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 999px; background: var(--mm-accent-soft); color: var(--mm-accent); font-weight: 600; font-size: 13px; }
 #mm .mm-chip.mm-on::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mm-accent); animation: mm-pulse 1.6s ease-in-out infinite; }
 #mm .mm-chip.mm-plain { background: var(--mm-track); color: var(--mm-muted); }
+#mm .mm-chip.mm-warn { background: color-mix(in srgb, var(--mm-warn) 16%, transparent); color: var(--mm-warn); }
 #mm .mm-facts { margin-left: auto; display: flex; gap: 22px; flex-wrap: wrap; }
 #mm .mm-fact { display: grid; gap: 1px; }
 #mm .mm-fact b { font: 600 18px/1.1 var(--mm-mono); font-variant-numeric: tabular-nums; }
