@@ -47,7 +47,7 @@ $mmTheme = in_array($display['theme'] ?? 'white', ['black', 'gray']) ? 'dark' : 
     <div class="mm-route-stats" id="mm-r-stats"></div>
     <div>
       <canvas id="mm-chart"></canvas>
-      <div class="mm-chart-cap"><span>15 min ago</span><span>array write speed · dashes mark a new file</span><span>now</span></div>
+      <div class="mm-chart-cap"><span>15 min ago</span><span id="mm-chart-what">array write speed · dashes mark a new file</span><span>now</span></div>
     </div>
   </section>
 

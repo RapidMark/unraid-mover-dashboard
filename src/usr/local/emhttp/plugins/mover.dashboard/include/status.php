@@ -381,6 +381,8 @@ foreach ($btrfsCmds as $cmd) {
         if ($now - $first[0] >= 60 && $done > $first[1]) $rate = ($done - $first[1]) / ($now - $first[0]);
         elseif ($b['start'] && $now > $b['start'] && $done > 0) $rate = $done / ($now - $b['start']);
         if ($rate > 0) $op['eta'] = (int)(($total - $done) / $rate);
+        $op['total'] = $total;
+        $op['samples'] = $samples;
         $b['samples'] = $samples;
         $balances[$pool] = $b;
         $balanceSeen[$pool] = true;

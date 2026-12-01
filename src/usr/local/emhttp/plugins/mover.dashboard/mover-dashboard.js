@@ -187,7 +187,11 @@
     g.clearRect(0, 0, w, h);
     const cs = getComputedStyle($('mm'));
     const accent = cs.getPropertyValue('--mm-accent').trim(), ink = cs.getPropertyValue('--mm-muted').trim();
-    const pts = d.history, span = 900, start = d.now - span;
+    const span = 900, start = d.now - span;
+    const bal = !d.running && (d.btrfs || []).find((b) => b.samples && b.samples.length && b.total);
+    $('mm-chart-what').textContent = bal ? `btrfs balance on ${bal.pool} · % done` : 'array write speed · dashes mark a new file';
+    if (bal) return balanceChart(g, w, h, cs, accent, ink, bal, start, span);
+    const pts = d.history;
     const top = Math.max(200, Math.ceil(Math.max(0, ...pts.map((p) => p.parity)) / 100) * 100);
     const x = (t) => ((t - start) / span) * (w - 34) + 30;
     const y = (v) => h - 4 - (v / top) * (h - 10);
@@ -210,6 +214,26 @@
     g.strokeStyle = accent; g.lineWidth = 1.5; g.stroke();
     const last = pts[pts.length - 1];
     g.beginPath(); g.arc(x(last.t), y(last.parity), 3, 0, Math.PI * 2); g.fillStyle = accent; g.fill();
+  }
+
+  // While a balance has the mover disabled: its % done over the same 15 min,
+  // zoomed to the range it covered so the pace shows as the slope.
+  function balanceChart(g, w, h, cs, accent, ink, bal, start, span) {
+    const pts = bal.samples.filter((p) => p[0] >= start).map((p) => ({ t: p[0], v: p[1] / bal.total * 100 }));
+    if (!pts.length) return;
+    const vs = pts.map((p) => p.v);
+    let lo = Math.floor(Math.min(...vs)), hi = Math.ceil(Math.max(...vs));
+    if (hi - lo < 1) { lo = Math.max(0, hi - 1); hi = lo + 1; }
+    const x = (t) => ((t - start) / span) * (w - 34) + 30;
+    const y = (v) => h - 4 - ((v - lo) / (hi - lo)) * (h - 10);
+    g.font = '10px ' + cs.getPropertyValue('--mm-mono'); g.fillStyle = ink; g.globalAlpha = .7;
+    g.fillText(hi + '%', 0, y(hi) + 8); g.fillText(lo + '%', 0, y(lo));
+    g.globalAlpha = .25; g.fillRect(30, y((lo + hi) / 2), w - 34, .5); g.fillRect(30, y(lo), w - 34, .5);
+    g.globalAlpha = 1; g.beginPath();
+    pts.forEach((p, i) => (i ? g.lineTo(x(p.t), y(p.v)) : g.moveTo(x(p.t), y(p.v))));
+    g.strokeStyle = accent; g.lineWidth = 1.5; g.stroke();
+    const end = pts[pts.length - 1];
+    g.beginPath(); g.arc(x(end.t), y(end.v), 3, 0, Math.PI * 2); g.fillStyle = accent; g.fill();
   }
 
   let last = null;

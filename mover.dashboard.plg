@@ -2,9 +2,9 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "mover.dashboard">
 <!ENTITY author    "RapidMark">
-<!ENTITY version   "2026.12.01d">
-<!ENTITY md5       "d11289fd91f1980ab660a24afc4a0b60">
-<!ENTITY sha256    "74cf7885081a1689427ea8d36d2232c90c9a94a4ff05d989aae219a13564d314">
+<!ENTITY version   "2026.12.01e">
+<!ENTITY md5       "3d165b607e958748ff484927c264995d">
+<!ENTITY sha256    "4bf1ee113536199db5604eed97416a932ed6fb472614d3cda2159caa5983ed73">
 <!ENTITY github    "RapidMark/unraid-mover-dashboard">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY packageURL "https://github.com/&github;/releases/download/&version;/&name;-&version;.txz">
@@ -14,6 +14,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" launch="Mover" icon="truck" min="7.0.0" support="https://github.com/&github;/issues">
 
 <CHANGES>
+###2026.12.01e
+- While a btrfs balance has the mover disabled, the graph shows its % done over the last 15 minutes.
+
 ###2026.12.01d
 - The btrfs balance progress says "remaining" instead of "left".
 
