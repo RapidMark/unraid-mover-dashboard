@@ -57,14 +57,8 @@
     }
     $('mm-f-mem').textContent = size(d.memory.dirty);
     const note = $('mm-note');
-    if (d.btrfs && d.btrfs.length) {
-      const ops = d.btrfs.map((b) => `btrfs ${b.op}${b.pool ? ' on ' + b.pool : ''}${b.left != null ? ` (${b.left}% left)` : ''}`).join(', ');
-      note.hidden = false;
-      note.textContent = `Unraid disables the mover while a btrfs operation runs: ${ops}.`;
-    } else {
-      note.hidden = d.progressEnabled;
-      note.textContent = 'Turn on Settings → Mover Settings → Mover progress for exact totals and ETA.';
-    }
+    note.hidden = d.progressEnabled;
+    note.textContent = 'Turn on Settings → Mover Settings → Mover progress for exact totals and ETA.';
   }
 
   function recentAverage(h) {
@@ -76,9 +70,15 @@
     const c = d.current;
     const card = document.querySelector('#mm .mm-route');
     card.classList.toggle('mm-waiting', !c);
-    $('mm-r-label').textContent = c ? 'Moving now' : d.running ? 'Between files' : 'Mover is idle';
-    $('mm-r-film').textContent = c ? title(c.rel) : d.running ? (d.queue.next[0] ? 'Next: ' + title(d.queue.next[0].rel) : '—') : 'Nothing moving';
-    $('mm-r-path').textContent = c ? c.rel : '';
+    // Unraid disables the mover while a btrfs operation runs; say which one instead of idle.
+    const ops = !d.running && d.btrfs ? d.btrfs : [];
+    const op = (b) => `btrfs ${b.op}${b.pool ? ' on ' + b.pool : ''}`;
+    const left = (b) => b.left != null ? `${b.left}% left${b.eta ? ', about ' + dur(b.eta) : ''}` : '';
+    $('mm-r-label').textContent = c ? 'Moving now' : d.running ? 'Between files' : ops.length ? 'Mover disabled' : 'Mover is idle';
+    $('mm-r-film').textContent = c ? title(c.rel) : d.running ? (d.queue.next[0] ? 'Next: ' + title(d.queue.next[0].rel) : '—')
+      : ops.length ? ops.map(op).join(', ') : 'Nothing moving';
+    $('mm-r-path').textContent = c ? c.rel : ops.length
+      ? [ops.map(left).filter(Boolean).join(', '), 'Unraid disables the mover while a btrfs operation runs'].filter(Boolean).join(' · ') : '';
     $('mm-r-path').title = c ? c.rel : '';
     const pct = c && c.percent != null ? c.percent : 0;
     $('mm-r-pct').textContent = c && c.percent != null ? pct.toFixed(1) + '%' : '';

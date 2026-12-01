@@ -343,22 +343,53 @@ if ($sampled) {
 if ($sampled || !isset($prev['t'])) write_json(STATE_DIR.'/prev.json', ['t' => $now, 'c' => $counters, 'rates' => $rates]);
 
 // Unraid disables the mover while any btrfs command runs (balance, scrub,
-// replace...), the same check its Main page makes. A balance shows its progress.
+// replace...), the same check its Main page makes. A balance shows its progress
+// and an ETA: the pace over the last minutes this page sampled, or else the
+// average since the kernel logged its start.
+function balance_started() {
+  $line = trim((string)shell_exec("grep -h 'balance: start' /var/log/syslog 2>/dev/null | tail -1"));
+  $t = $line !== '' ? strtotime(substr($line, 0, 15)) : false;
+  if ($t && $t > time()) $t = strtotime('-1 year', $t);
+  return $t ?: null;
+}
+
 $btrfs = [];
+$balances = read_json(STATE_DIR.'/balance.json', []);
+$balanceSeen = [];
 exec('ps -C btrfs -o args=', $btrfsCmds);
 foreach ($btrfsCmds as $cmd) {
   if (strpos($cmd, ' show') !== false) continue;
-  $op = ['op' => preg_match('#(?:^|/)btrfs\s+(\S+)#', $cmd, $m) ? $m[1] : 'operation', 'pool' => null, 'left' => null];
+  $op = ['op' => preg_match('#(?:^|/)btrfs\s+(\S+)#', $cmd, $m) ? $m[1] : 'operation', 'pool' => null, 'left' => null, 'eta' => null];
   if (preg_match('#\s(/mnt/[^\s]+)#', $cmd, $m)) {
-    $op['pool'] = basename($m[1]);
+    $pool = basename($m[1]);
+    $op['pool'] = $pool;
     if ($op['op'] === 'balance') {
       $status = [];
       exec('btrfs balance status ' . escapeshellarg($m[1]) . ' 2>/dev/null', $status);
-      if (preg_match('/(\d+)% left/', implode(' ', $status), $p)) $op['left'] = (int)$p[1];
+      $text = implode(' ', $status);
+      if (preg_match('/(\d+)% left/', $text, $p)) $op['left'] = (int)$p[1];
+      if (preg_match('/(\d+) out of about (\d+) chunks/', $text, $c)) {
+        $done = (int)$c[1];
+        $total = (int)$c[2];
+        $b = $balances[$pool] ?? [];
+        if (!array_key_exists('start', $b)) $b['start'] = balance_started();
+        // A sample every 15 s, kept 15 min; an older or larger count means a new balance.
+        $samples = array_values(array_filter($b['samples'] ?? [], fn($x) => $now - $x[0] <= 900 && $x[1] <= $done));
+        if (!$samples || $now - end($samples)[0] >= 15) $samples[] = [$now, $done];
+        $first = $samples[0];
+        $rate = 0;
+        if ($now - $first[0] >= 60 && $done > $first[1]) $rate = ($done - $first[1]) / ($now - $first[0]);
+        elseif ($b['start'] && $now > $b['start'] && $done > 0) $rate = $done / ($now - $b['start']);
+        if ($rate > 0) $op['eta'] = (int)(($total - $done) / $rate);
+        $b['samples'] = $samples;
+        $balances[$pool] = $b;
+        $balanceSeen[$pool] = true;
+      }
     }
   }
   $btrfs[] = $op;
 }
+write_json(STATE_DIR.'/balance.json', array_intersect_key($balances, $balanceSeen));
 
 echo json_encode([
   'now' => $now,
