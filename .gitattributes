@@ -1,0 +1,5 @@
+# Unraid runs these files on Linux: keep Linux line endings (LF) everywhere,
+# including in Windows checkouts, so build.sh and the .plg work on the server.
+* text=auto eol=lf
+*.png binary
+*.txz binary

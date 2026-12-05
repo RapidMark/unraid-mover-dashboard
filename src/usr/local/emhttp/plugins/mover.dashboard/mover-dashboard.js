@@ -256,3 +256,65 @@
   addEventListener('resize', () => last && chart(last));
   poll();
 })();
+
+// Options: a gear in the status strip opens two checkboxes, saved by include/settings.php.
+(function () {
+  const URL = '/plugins/mover.dashboard/include/settings.php';
+  const facts = document.querySelector('#mm .mm-facts');
+  if (!facts) return;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'mm-opts';
+  wrap.innerHTML =
+    '<button type="button" class="mm-gear" aria-expanded="false" aria-controls="mm-opts-pop" title="Options">' +
+      '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+      '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>' +
+    '</button>' +
+    '<div class="mm-pop" id="mm-opts-pop" role="dialog" aria-label="Mover Dashboard options" hidden>' +
+      '<div class="mm-label">Options</div>' +
+      '<label class="mm-opt"><input type="checkbox" id="mm-o-menu"><span>Show <b>Mover</b> in the menu bar' +
+        '<small>Off: open it from Settings → Utilities → Mover Dashboard.</small></span></label>' +
+      '<label class="mm-opt"><input type="checkbox" id="mm-o-main"><span>Add a <b>Dashboard</b> button beside Move on the Main page' +
+        '<small>Shown while the array is started.</small></span></label>' +
+      '<div class="mm-opt-msg" id="mm-o-msg" role="status"></div>' +
+    '</div>';
+  facts.appendChild(wrap);
+
+  const gear = wrap.querySelector('.mm-gear');
+  const pop = wrap.querySelector('.mm-pop');
+  const menu = wrap.querySelector('#mm-o-menu');
+  const main = wrap.querySelector('#mm-o-main');
+  const msg = wrap.querySelector('#mm-o-msg');
+
+  const open = (show) => { pop.hidden = !show; gear.setAttribute('aria-expanded', String(show)); };
+  gear.addEventListener('click', () => open(pop.hidden));
+  document.addEventListener('click', (e) => { if (!wrap.contains(e.target)) open(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') open(false); });
+
+  const show = (s) => { menu.checked = s.menu !== 'no'; main.checked = s.main === 'yes'; };
+  fetch(URL, { cache: 'no-store' }).then((r) => r.json()).then(show).catch(() => { msg.textContent = 'Could not read the options.'; });
+
+  async function save(changed) {
+    msg.textContent = 'Saving…';
+    const body = new URLSearchParams({ menu: menu.checked ? 'yes' : 'no', main: main.checked ? 'yes' : 'no' });
+    body.append('csrf_token', typeof csrf_token !== 'undefined' ? csrf_token : '');
+    try {
+      const r = await fetch(URL, { method: 'POST', body });
+      const s = await r.json();
+      if (!r.ok || s.error) throw new Error(s.error || 'HTTP ' + r.status);
+      show(s);
+      if (changed === 'menu') {
+        // The menu bar is built when a page loads: reload it, leaving the Mover tab if it is now hidden.
+        msg.textContent = 'Saved. Updating the menu bar…';
+        if (s.menu === 'no' && location.pathname.startsWith('/Mover')) location.href = '/Settings/MoverDash';
+        else location.reload();
+      } else {
+        msg.textContent = 'Saved.';
+      }
+    } catch (e) {
+      msg.textContent = 'Not saved: ' + e.message;
+    }
+  }
+  menu.addEventListener('change', () => save('menu'));
+  main.addEventListener('change', () => save('main'));
+})();

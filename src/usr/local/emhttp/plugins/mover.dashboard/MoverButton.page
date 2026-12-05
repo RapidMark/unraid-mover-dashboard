@@ -1,0 +1,23 @@
+Menu="Buttons:99"
+Link="mm-main-button"
+Cond="((@parse_ini_file('/boot/config/plugins/mover.dashboard/settings.cfg') ?: [])['main'] ?? 'no') == 'yes'"
+---
+<?
+// Unraid adds every "Buttons" page to each page's head; Link= keeps it out of the
+// header bar. On Main it puts a Dashboard button beside the mover's Move button.
+$mmMenu = ((@parse_ini_file('/boot/config/plugins/mover.dashboard/settings.cfg') ?: [])['menu'] ?? 'yes') != 'no';
+?>
+<script>
+$(function () {
+  var move = document.getElementById('mover-button');
+  if (!move || document.getElementById('mm-main-button')) return;
+  var button = document.createElement('input');
+  button.type = 'button';
+  button.id = 'mm-main-button';
+  button.value = 'Dashboard';
+  button.title = 'Open the Mover Dashboard';
+  button.style.marginLeft = '6px';
+  button.onclick = function () { location.href = '<?=$mmMenu ? '/Mover' : '/Settings/MoverDash'?>'; };
+  move.insertAdjacentElement('afterend', button);
+});
+</script>
