@@ -1,0 +1,12 @@
+Menu="Utilities"
+Title="Mover Dashboard"
+Icon="truck"
+Tag="truck"
+Markdown="false"
+---
+<?
+// The same dashboard as the Mover tab, also listed under Settings → Utilities, so it
+// stays reachable when the Mover tab is hidden from the menu bar (see the options).
+[, $mmPage] = explode("\n---\n", (string)file_get_contents("$docroot/plugins/mover.dashboard/MoverDashboard.page"), 2);
+eval('?>'.$mmPage);
+?>
