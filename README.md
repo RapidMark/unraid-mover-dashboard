@@ -2,7 +2,7 @@
 
 ![The Mover tab while the mover copies a film to disk2](screenshot-demo.png)
 
-A **Mover** tab that shows what the mover is doing while it runs:
+A **Mover Dashboard** tab (`/MoverDashboard`) that shows what the mover is doing while it runs:
 
 - the file being moved, from which pool to which drive, with progress, speed and time left
 - the next files in the mover's own order, and what is left in each share
