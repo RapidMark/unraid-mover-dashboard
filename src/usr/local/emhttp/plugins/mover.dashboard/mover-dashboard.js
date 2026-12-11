@@ -1,5 +1,6 @@
 (function () {
   const URL = '/plugins/mover.dashboard/include/status.php';
+  const RUNS_URL = '/plugins/mover.dashboard/include/runs.php';
   const POLL_MS = 2000;
   // Full scale of a drive's read and write strips.
   const HDD_MAX = 250e6, SSD_MAX = 2000e6;
@@ -79,7 +80,8 @@
     $('mm-r-label').textContent = c ? 'Moving now' : d.running ? 'Between files' : ops.length ? 'Mover disabled' : 'Mover is idle';
     $('mm-r-film').textContent = c ? title(c.rel) : d.running ? (d.queue.next[0] ? 'Next: ' + title(d.queue.next[0].rel) : '—')
       : ops.length ? ops.map(op).join(', ') : 'Nothing moving';
-    $('mm-r-path').textContent = c ? c.rel : ops.map(left).filter(Boolean).join(', ');
+    $('mm-r-path').textContent = c ? c.rel : ops.length ? ops.map(left).filter(Boolean).join(', ')
+      : !d.running && lastRun ? `Last run ${when(lastRun.start)}: ${size(addedTotal(lastRun))} added in ${took(lastRun)}` : '';
     $('mm-r-path').title = c ? c.rel : '';
     const balPct = bal ? bal.samples[bal.samples.length - 1][1] / bal.total * 100 : null;
     const pct = c && c.percent != null ? c.percent : balPct != null ? balPct : 0;
@@ -240,12 +242,53 @@
     g.setLineDash([]); g.globalAlpha = 1;
   }
 
+  // Past runs, from include/recorder.php: counts and sizes only.
+  let lastRun = null;
+  const when = (t) => new Date(t * 1000).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const took = (r) => (r.end - r.start < 1 ? 'under 1s' : dur(r.end - r.start));
+  const addedTotal = (r) => Object.values(r.added || {}).reduce((a, b) => a + b, 0);
+  function runs(data) {
+    lastRun = data.runs[0] || null;
+    $('mm-runs-note').textContent = data.runs.length ? `last ${data.runs.length}, newest first` : '';
+    if (!data.runs.length) {
+      $('mm-runs').innerHTML = `<div class="mm-foot">${data.recording
+        ? 'No runs recorded yet. Each mover run is added here when it ends, also while this page is closed.'
+        : 'The run recorder is not running. Reinstalling the plugin starts it.'}</div>`;
+      return;
+    }
+    const result = (r) => r.errors ? `<span class="mm-bad">${r.errors} error line${r.errors > 1 ? 's' : ''} in the syslog</span>`
+      : r.finished ? 'Finished' : 'Ended before finishing';
+    const files = (r) => r.files ? `${r.files.moved}${r.files.stayed ? ` <span class="mm-muted">· ${r.files.stayed} stayed on the pool</span>` : ''}` : '—';
+    const added = (r) => Object.entries(r.added || {}).map(([d, b]) => `${esc(d)} <span class="mm-num">${size(b)}</span>`).join(', ') || 'nothing';
+    $('mm-runs').innerHTML = '<div class="mm-runs-scroll" tabindex="0" role="region" aria-labelledby="mm-runs-title"><table class="mm-runs"><thead><tr>' +
+      '<th scope="col">Started</th><th scope="col">Took</th><th scope="col">Started by</th><th scope="col">Files moved</th><th scope="col">Added to</th><th scope="col">Result</th>' +
+      '</tr></thead><tbody>' + data.runs.map((r) => '<tr>' +
+        `<td>${esc(when(r.start))}</td><td class="mm-num">${took(r)}</td>` +
+        `<td>${esc(r.trigger || '—')}${r.tool !== 'Unraid' ? ` <span class="mm-muted">· ${esc(r.tool)}</span>` : ''}</td>` +
+        `<td class="mm-num">${files(r)}</td><td>${added(r)}</td><td>${result(r)}</td></tr>`).join('') +
+      '</tbody></table></div>';
+  }
+  let wasRunning = false;
+  async function pollRuns() {
+    try {
+      const r = await fetch(RUNS_URL, { cache: 'no-store' });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      runs(await r.json());
+    } catch (e) {
+      // Keep the list already shown; say so only when there is none.
+      if (!$('mm-runs').firstChild) $('mm-runs').innerHTML = `<div class="mm-foot">Could not load past runs (${esc(e.message)}). The page tries again every minute.</div>`;
+    }
+  }
+
   let last = null;
   async function poll() {
     try {
       const d = await (await fetch(URL, { cache: 'no-store' })).json();
       last = d;
       strip(d); route(d); cage(d); queue(d); waiting(d); chart(d);
+      // A run is listed a few seconds after it ends.
+      if (wasRunning && !d.running) setTimeout(pollRuns, 8000);
+      wasRunning = d.running;
     } catch (e) {
       const note = $('mm-note');
       note.hidden = false;
@@ -255,4 +298,6 @@
   }
   addEventListener('resize', () => last && chart(last));
   poll();
+  pollRuns();
+  setInterval(pollRuns, 60000);
 })();

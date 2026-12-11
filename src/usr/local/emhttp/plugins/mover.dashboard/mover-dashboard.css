@@ -132,3 +132,14 @@
   #mm .mm-chip.mm-on::before { animation: none; }
   #mm .mm-truck, #mm .mm-done, #mm .mm-rw .mm-t i, #mm .mm-mem .mm-meter i { transition: none; }
 }
+
+/* past runs */
+#mm .mm-runs-scroll { overflow-x: auto; }
+#mm table.mm-runs { width: 100%; border-collapse: collapse; font-size: 13px; margin: 0; background: transparent; }
+/* Unraid styles every table: rows, cells and fonts here follow the panel instead */
+#mm table.mm-runs thead, #mm table.mm-runs tbody, #mm table.mm-runs tr, #mm table.mm-runs th, #mm table.mm-runs td { background: transparent; color: inherit; font-family: inherit; height: auto; line-height: 1.45; }
+#mm table.mm-runs th { text-align: left; font-weight: 400; font-size: 11px; color: var(--mm-muted); text-transform: uppercase; letter-spacing: .06em; padding: 0 12px 6px 0; white-space: nowrap; }
+#mm table.mm-runs td { padding: 7px 12px 7px 0; border-top: 1px solid var(--mm-line); vertical-align: top; }
+#mm table.mm-runs td.mm-num { white-space: nowrap; font-family: var(--mm-mono); font-size: 12px; }
+#mm .mm-bad { color: #c63a31; font-weight: 600; }
+#mm.mm-dark .mm-bad { color: var(--mm-write); }

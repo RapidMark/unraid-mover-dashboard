@@ -14,6 +14,8 @@ trap 'rm -rf "$stage"' EXIT
 cp -a src/. "$stage/"
 find "$stage" -type d -exec chmod 755 {} +
 find "$stage" -type f -exec chmod 644 {} +
+# emhttpd runs only executable event scripts
+find "$stage" -path '*/event/*' -type f -exec chmod 755 {} +
 (cd "$stage" && makepkg -l y -c y "$OLDPWD/$pkg" >/dev/null)
 
 md5=$(md5sum "$pkg" | cut -d' ' -f1)

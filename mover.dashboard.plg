@@ -70,6 +70,9 @@ true
 
 <FILE Run="/bin/bash">
 <INLINE>
+# Restart the recorder of past runs, so an update runs the new one.
+php &plugdir;/include/recorder.php stop
+php &plugdir;/include/recorder.php start
 # State moved to /var/run in 2026.11.24.
 rm -rf /tmp/&name;
 echo "&name; &version; installed. Open the Mover tab."
@@ -78,6 +81,7 @@ echo "&name; &version; installed. Open the Mover tab."
 
 <FILE Run="/bin/bash" Method="remove">
 <INLINE>
+php &plugdir;/include/recorder.php stop 2>/dev/null
 removepkg "&name;-&version;" 2>/dev/null
 rm -rf "&plugdir;" "&flash;" /var/run/&name; /tmp/&name;
 echo "&name; removed."
