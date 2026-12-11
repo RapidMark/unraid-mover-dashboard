@@ -79,6 +79,12 @@ $mmTheme = in_array($display['theme'] ?? 'white', ['black', 'gray']) ? 'dark' : 
       </section>
     </div>
   </div>
+
+  <section class="mm-panel" aria-labelledby="mm-runs-title">
+    <h2 id="mm-runs-title">Past runs <span class="mm-muted" id="mm-runs-note"></span></h2>
+    <div id="mm-runs"></div>
+    <div class="mm-foot">Added to: how much each disk's used space grew during the run, so anything else written to it at the same time counts too. Files moved comes from the file lists of Unraid's own mover; a Mover Tuning run shows only what was added. File names are not recorded.</div>
+  </section>
 </div>
 
 <script src="<?autov('/plugins/mover.dashboard/mover-dashboard.js')?>"></script>

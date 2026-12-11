@@ -10,8 +10,9 @@ A **Mover** tab that shows what the mover is doing while it runs:
 - read and write per drive, how busy each drive is, its temperature, and which app has its files open (container icons; the mover shows as a truck)
 - data written but still in memory, against the kernel's write-back limits
 - array write speed over the last 15 minutes, with a mark at each new file
+- the last 30 runs, also those you were not there for: when, how long, what started it, how many files moved or stayed, how much each disk gained, and whether the syslog shows errors
 
-It only reads: the mover's pid and progress files, the file lists the mover writes for each share, the files the user-share layer (`shfs`) has open, `/proc/diskstats` and `/proc/meminfo`. It does not start, stop or change the mover. Its only writes are a few small state files in `/var/run/mover.dashboard` (in RAM, root only, cleared at boot).
+It only reads: the mover's pid and progress files, the file lists the mover writes for each share, the files the user-share layer (`shfs`) has open, the mover's lines in the syslog, which processes started the mover, each disk's used space, `/proc/diskstats` and `/proc/meminfo`. It does not start, stop or change the mover. It writes a few small state files in `/var/run/mover.dashboard` (in RAM, root only, cleared at boot), and copies the list of past runs to `/boot/config/plugins/mover.dashboard/runs.json` at most once an hour and when the array stops, only when the list changed. A small background process (`include/recorder.php`) records the runs; it keeps counts and sizes, never file names.
 
 Requires Unraid 7.0 or later. MIT licensed. Turn on **Settings → Mover Settings → Mover progress** for exact totals and ETA.
 
