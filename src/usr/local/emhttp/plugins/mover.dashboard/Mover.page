@@ -1,5 +1,6 @@
-Menu="Tasks:96"
-Type="xmenu"
-Code="f0d1"
-Tabs="false"
+Markdown="false"
 ---
+<?
+// The dashboard moved to /MoverDashboard; this keeps old links and bookmarks working.
+?>
+<script>location.replace('/MoverDashboard' + location.search + location.hash);</script>

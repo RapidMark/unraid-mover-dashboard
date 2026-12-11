@@ -11,7 +11,7 @@
 <!ENTITY flash     "/boot/config/plugins/&name;">
 <!ENTITY plugdir   "/usr/local/emhttp/plugins/&name;">
 ]>
-<PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" launch="Mover" icon="truck" min="7.0.0" support="https://github.com/&github;/issues">
+<PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" launch="MoverDashboard" icon="truck" min="7.0.0" support="https://github.com/&github;/issues">
 
 <CHANGES>
 ###2026.12.01f
@@ -72,7 +72,7 @@ true
 <INLINE>
 # State moved to /var/run in 2026.11.24.
 rm -rf /tmp/&name;
-echo "&name; &version; installed. Open the Mover tab."
+echo "&name; &version; installed. Open the Mover Dashboard tab."
 </INLINE>
 </FILE>
 

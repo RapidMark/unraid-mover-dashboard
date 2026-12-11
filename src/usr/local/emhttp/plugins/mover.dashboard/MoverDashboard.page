@@ -1,6 +1,10 @@
-Menu="Mover:1"
-Title="Mover"
+Menu="Tasks:96"
+Type="xmenu"
+Name="Mover Dashboard"
+Title="Mover Dashboard"
 Tag="truck"
+Code="f0d1"
+Tabs="false"
 Markdown="false"
 ---
 <?
